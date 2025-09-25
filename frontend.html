@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulting Site Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; }
+        .form-section { background: #f4f4f4; padding: 20px; margin-bottom: 20px; border-radius: 8px; }
+        h2 { border-bottom: 2px solid #ccc; padding-bottom: 10px; }
+        input, textarea, select { width: 100%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #5cb85c; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #4cae4c; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Consulting Site Registration</h1>
+
+        <div class="form-section">
+            <h2>Register a Doctor</h2>
+            <form id="doctor-form">
+                <label for="doctor-name">Name:</label>
+                <input type="text" id="doctor-name" name="name" required>
+
+                <label for="doctor-email">Email:</label>
+                <input type="email" id="doctor-email" name="email" required>
+
+                <label for="doctor-specialization">Specialization:</label>
+                <input type="text" id="doctor-specialization" name="specialization" required>
+
+                <label for="doctor-phone">Phone Number:</label>
+                <input type="tel" id="doctor-phone" name="phoneNumber">
+                
+                <label for="doctor-bio">Bio:</label>
+                <textarea id="doctor-bio" name="bio"></textarea>
+                
+                <button type="submit">Register Doctor</button>
+            </form>
+        </div>
+        <hr>
+
+        <div class="form-section">
+            <h2>Register a Patient</h2>
+            <form id="patient-form">
+                <label for="patient-name">Name:</label>
+                <input type="text" id="patient-name" name="name" required>
+
+                <label for="patient-email">Email:</label>
+                <input type="email" id="patient-email" name="email" required>
+
+                <label for="patient-dob">Date of Birth:</label>
+                <input type="date" id="patient-dob" name="dob">
+                
+                <label for="patient-gender">Gender:</label>
+                <select id="patient-gender" name="gender">
+                    <option value="">Select...</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="patient-phone">Phone Number:</label>
+                <input type="tel" id="patient-phone" name="phoneNumber">
+
+                <label for="patient-address">Address:</label>
+                <textarea id="patient-address" name="address"></textarea>
+
+                <button type="submit">Register Patient</button>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        async function handleSubmit(event, endpoint) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch(`${API_URL}/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`${endpoint.replace('s/register', '')} registered successfully!`);
+                    form.reset();
+                    console.log('Success:', result);
+                } else {
+                    const error = await response.json();
+                    alert(`Error: ${error.message}`);
+                    console.error('Error:', error);
+                }
+            } catch (error) {
+                console.error('Fetch Error:', error);
+                alert('Failed to connect to the server.');
+            }
+        }
+
+    
+        document.getElementById('doctor-form').addEventListener('submit', (e) => handleSubmit(e, 'doctors/register'));
+        document.getElementById('patient-form').addEventListener('submit', (e) => handleSubmit(e, 'patients/register'));
+    </script>
+
+</body>
+</html>
